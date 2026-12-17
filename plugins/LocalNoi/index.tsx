@@ -18,6 +18,8 @@ interface ProfileLike {
 // Stores also have addChangeListener / removeChangeListener
 interface UserStoreLike {
 	getCurrentUser(): UserLike | undefined
+	getUser(id: string): UserLike | undefined
+	emitChange?(): void
 	addChangeListener(listener: () => void): void
 	removeChangeListener(listener: () => void): void
 }
@@ -32,7 +34,9 @@ let storage: JsonStorage<Settings>
 let userStore: UserStoreLike | undefined
 let profileStore: ProfileStoreLike | undefined
 
-let originalUser: { globalName?: string | null } | null = null
+// Every user object we renamed, with its original name, so all of them get restored
+const renamed = new Map<UserLike, string | null | undefined>()
+let myId: string | undefined
 let originalProfile: ProfileLike | null = null
 let avatarPatched = false
 
@@ -44,17 +48,36 @@ const cfg = (override?: Partial<Settings>): Settings => ({
 
 const currentUser = () => userStore?.getCurrentUser()
 
+// Returns true if the name actually changed
+function renameUser(user: UserLike | undefined, name: string): boolean {
+	if (!user || !name || user.globalName === name) return false
+
+	try {
+		if (!renamed.has(user)) renamed.set(user, user.globalName)
+		user.globalName = name
+		return true
+	} catch (e) {
+		console.warn('[NoiProfile] could not change display name:', e)
+		return false
+	}
+}
+
 function applyUser(s: Settings) {
 	const me = currentUser()
 	if (!me) return
 
-	try {
-		originalUser ??= { globalName: me.globalName }
-		// Empty means "keep my real name"
-		me.globalName = s.displayName.trim() || originalUser.globalName
-	} catch (e) {
-		console.warn('[NoiProfile] could not change display name:', e)
-	}
+	myId = me.id
+	const name = s.displayName.trim()
+
+	// Discord can hold more than one object for you, so rename both lookups
+	const changed = [
+		renameUser(me, name),
+		renameUser(userStore?.getUser(me.id), name),
+	].some(Boolean)
+
+	// Mutating doesn't notify anything, so ask screens to re-read the name.
+	// Deferred, and only when something changed, so it can't loop.
+	if (changed) setTimeout(() => userStore?.emitChange?.(), 0)
 }
 
 function applyProfile(s: Settings) {
@@ -82,12 +105,16 @@ function applyAll(override?: Partial<Settings>) {
 }
 
 function restore() {
-	const me = currentUser()
-	if (!me) return
-
 	try {
-		if (originalUser) me.globalName = originalUser.globalName
-		const profile = profileStore?.getUserProfile(me.id)
+		for (const [user, original] of renamed) user.globalName = original
+	} catch (e) {
+		console.warn('[NoiProfile] could not restore display name:', e)
+	}
+	renamed.clear()
+
+	const me = currentUser()
+	try {
+		const profile = me && profileStore?.getUserProfile(me.id)
 		if (profile && originalProfile) {
 			profile.bio = originalProfile.bio
 			profile.pronouns = originalProfile.pronouns
@@ -96,8 +123,8 @@ function restore() {
 		console.warn('[NoiProfile] could not restore profile:', e)
 	}
 
-	originalUser = null
 	originalProfile = null
+	setTimeout(() => userStore?.emitChange?.(), 0)
 }
 
 // Avatars come from methods on the user object. Server avatars have /guilds/ in
@@ -154,6 +181,20 @@ export default plugin<{ jsonStorage: Settings }>({
 		cleanup(
 			getStore<UserStoreLike>('UserStore', store => {
 				userStore = store as unknown as UserStoreLike
+
+				// Anything that looks you up later gets the Noi name as well
+				for (const method of ['getCurrentUser', 'getUser'] as const) {
+					cleanup(
+						instead(userStore, method, function (this: any, args: any, original: any) {
+							const user = Reflect.apply(original, this, args) as
+								| UserLike
+								| undefined
+							if (user && user.id === myId) renameUser(user, cfg().displayName.trim())
+							return user
+						}),
+					)
+				}
+
 				userStore.addChangeListener(onChange)
 				cleanup(() => userStore?.removeChangeListener(onChange))
 				onChange()
