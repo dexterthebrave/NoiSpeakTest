@@ -8,6 +8,12 @@ import type { Settings } from './shared'
 interface UserLike {
 	id: string
 	globalName?: string | null
+	username?: string
+}
+
+interface Names {
+	displayName: string
+	username: string
 }
 
 interface ProfileLike {
@@ -35,7 +41,10 @@ let userStore: UserStoreLike | undefined
 let profileStore: ProfileStoreLike | undefined
 
 // Every user object we renamed, with its original name, so all of them get restored
-const renamed = new Map<UserLike, string | null | undefined>()
+const renamed = new Map<
+	UserLike,
+	{ globalName?: string | null; username?: string }
+>()
 let myId: string | undefined
 let originalProfile: ProfileLike | null = null
 let avatarPatched = false
@@ -48,31 +57,45 @@ const cfg = (override?: Partial<Settings>): Settings => ({
 
 const currentUser = () => userStore?.getCurrentUser()
 
-// Returns true if the name actually changed
-function renameUser(user: UserLike | undefined, name: string): boolean {
-	if (!user || !name || user.globalName === name) return false
+// Returns true if anything actually changed
+function renameUser(user: UserLike | undefined, names: Names): boolean {
+	if (!user) return false
 
+	let changed = false
 	try {
-		if (!renamed.has(user)) renamed.set(user, user.globalName)
-		user.globalName = name
-		return true
+		if (!renamed.has(user))
+			renamed.set(user, { globalName: user.globalName, username: user.username })
+
+		if (names.displayName && user.globalName !== names.displayName) {
+			user.globalName = names.displayName
+			changed = true
+		}
+		if (names.username && user.username !== names.username) {
+			user.username = names.username
+			changed = true
+		}
 	} catch (e) {
-		console.warn('[NoiProfile] could not change display name:', e)
-		return false
+		console.warn('[NoiProfile] could not change name:', e)
 	}
+	return changed
 }
+
+const namesFrom = (s: Settings): Names => ({
+	displayName: s.displayName.trim(),
+	username: s.username.trim(),
+})
 
 function applyUser(s: Settings) {
 	const me = currentUser()
 	if (!me) return
 
 	myId = me.id
-	const name = s.displayName.trim()
+	const names = namesFrom(s)
 
 	// Discord can hold more than one object for you, so rename both lookups
 	const changed = [
-		renameUser(me, name),
-		renameUser(userStore?.getUser(me.id), name),
+		renameUser(me, names),
+		renameUser(userStore?.getUser(me.id), names),
 	].some(Boolean)
 
 	// Mutating doesn't notify anything, so ask screens to re-read the name.
@@ -106,7 +129,10 @@ function applyAll(override?: Partial<Settings>) {
 
 function restore() {
 	try {
-		for (const [user, original] of renamed) user.globalName = original
+		for (const [user, original] of renamed) {
+			user.globalName = original.globalName
+			if (original.username !== undefined) user.username = original.username
+		}
 	} catch (e) {
 		console.warn('[NoiProfile] could not restore display name:', e)
 	}
@@ -189,7 +215,7 @@ export default plugin<{ jsonStorage: Settings }>({
 							const user = Reflect.apply(original, this, args) as
 								| UserLike
 								| undefined
-							if (user && user.id === myId) renameUser(user, cfg().displayName.trim())
+							if (user && user.id === myId) renameUser(user, namesFrom(cfg()))
 							return user
 						}),
 					)
