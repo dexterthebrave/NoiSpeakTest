@@ -156,7 +156,9 @@ export default plugin<{ jsonStorage: Settings }>({
 								const wait = remainingSeconds()
 								if (wait > 0) {
 									showWaitToast(wait)
-									return
+									// Callers chain on the result, so hand back a promise
+									// shaped like a failed response instead of undefined
+									return Promise.resolve({ ok: false, status: 0, body: null })
 								}
 							}
 
