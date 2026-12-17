@@ -26,6 +26,14 @@ export default function SettingsComponent({
 						onChange={(displayName: string) => storage.set({ displayName })}
 					/>
 					<TextInput
+						label="Username"
+						placeholder="Leave empty to keep yours"
+						defaultValue={s.username}
+						autoCapitalize="none"
+						autoCorrect={false}
+						onChange={(username: string) => storage.set({ username })}
+					/>
+					<TextInput
 						label="Bio"
 						placeholder="..."
 						defaultValue={s.bio}
