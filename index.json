@@ -106,6 +106,30 @@
           }
         }
       }
+    },
+    "noi.speak": {
+      "name": "NoiSpeak",
+      "description": "Makes you nonverbal like Noi. Rarely, quietly, you speak.",
+      "author": "You",
+      "icon": "ChatIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dexterthebrave.github.io/NoiSpeakTest/pool/noi.speak@1.0.0.zip",
+          "sha256": "b2ea6d7b3c42646a938cdf93b3b35cdd25adef04e351bdcc3aa29094f8722aef",
+          "size": 2857,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
     }
   }
 }
