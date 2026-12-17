@@ -107,6 +107,30 @@
         }
       }
     },
+    "noi.profile": {
+      "name": "NoiProfile",
+      "description": "Locally shows your global profile as Noi. Server nicknames and profiles are untouched.",
+      "author": "You",
+      "icon": "UserIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dexterthebrave.github.io/NoiSpeakTest/pool/noi.profile@1.0.0.zip",
+          "sha256": "ee2115ef5430417909965ce2803e43e110e1f475f4749116007bf1b682ebeace",
+          "size": 1604,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "noi.speak": {
       "name": "NoiSpeak",
       "description": "Makes you nonverbal like Noi. Rarely, quietly, you speak.",
