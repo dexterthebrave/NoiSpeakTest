@@ -113,13 +113,26 @@
       "author": "You",
       "icon": "UserIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://dexterthebrave.github.io/NoiSpeakTest/pool/noi.profile@1.0.0.zip",
           "sha256": "ee2115ef5430417909965ce2803e43e110e1f475f4749116007bf1b682ebeace",
           "size": 1604,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://dexterthebrave.github.io/NoiSpeakTest/pool/noi.profile@1.0.1.zip",
+          "sha256": "f7f84768c425dc05fa4d75f43843ba6d89593a036756b997462828f70a9e83ff",
+          "size": 2281,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
