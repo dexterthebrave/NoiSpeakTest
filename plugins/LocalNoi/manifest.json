@@ -1,0 +1,16 @@
+{
+	"format": 1,
+	"id": "noi.profile",
+	"name": "NoiProfile",
+	"description": "Locally shows your global profile as Noi. Server nicknames and profiles are untouched.",
+	"author": "You",
+	"icon": "UserIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": { "version": ">=1 <2" },
+		"discord": { "version": "*" }
+	},
+	"dist": {
+		"script": "index.js"
+	}
+}
