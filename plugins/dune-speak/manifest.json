@@ -1,0 +1,13 @@
+{
+	"format": 1,
+	"id": "com.example.dune-speak",
+	"name": "DuneSpeak",
+	"description": "Makes your outgoing messages talk like Dune from Casualties: Unknown",
+	"author": "you",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": { "version": ">=1 <2" },
+		"discord": { "version": "*" }
+	},
+	"dist": { "script": "index.js" }
+}
