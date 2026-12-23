@@ -3,6 +3,29 @@
   "name": "My Plugin Repository",
   "description": "Example plugin repository from the Valenced plugin template.",
   "plugins": {
+    "com.example.dune-speak": {
+      "name": "DuneSpeak",
+      "description": "Makes your outgoing messages talk like Dune from Casualties: Unknown",
+      "author": "you",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://dexterthebrave.github.io/NoiSpeakTest/pool/com.example.dune-speak@1.0.0.zip",
+          "sha256": "3fcb9d6a3a9e6a8768f366dc4fcb261969483058b032ce5c216fed5de0062236",
+          "size": 7807,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
     "com.example.emojis": {
       "name": "Example Emojis",
       "description": "Example emoji packs for Valenced.",
